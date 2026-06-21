@@ -1,0 +1,9 @@
+Testing mount sorting logic...
+Sorted mounts (destination):
+  /a
+  /
+  /a/b
+  /a/b/c
+
+Testing additional GIDs deduplication (if any)...
+Additional GIDs: [1000 2000]
