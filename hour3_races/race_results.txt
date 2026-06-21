@@ -1,0 +1,4 @@
+=== RUN   TestCacheRace
+--- PASS: TestCacheRace (99.21s)
+PASS
+ok  	tags.cncf.io/container-device-interface/pkg/cdi	(cached)

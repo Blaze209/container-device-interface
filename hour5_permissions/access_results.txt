@@ -1,0 +1,4 @@
+Testing spec dir traversal with: /tmp/cdi-perm2349111979/../../../../../../../..//tmp/cdi-secret4119167507
+  Blocked: Could not load spec via traversal
+Testing symlink in spec dir...
+  Blocked: Could not load spec via symlink
