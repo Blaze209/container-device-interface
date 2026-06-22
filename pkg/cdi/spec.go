@@ -36,6 +36,8 @@ import (
 const (
 	// defaultSpecExt is the file extension for the default encoding.
 	defaultSpecExt = ".yaml"
+	// MaxSpecSize is the maximum size of a CDI Spec file (10MB).
+	MaxSpecSize = 10 * 1024 * 1024
 )
 
 type validator interface {
@@ -67,11 +69,23 @@ type Spec struct {
 // assigned the given priority. If reading or parsing the Spec
 // data fails ReadSpec returns a nil Spec and an error.
 func ReadSpec(path string, priority int) (*Spec, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, err
+		}
+		return nil, fmt.Errorf("failed to stat CDI Spec %q: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("failed to read CDI Spec %q: not a regular file", path)
+	}
+	if info.Size() > MaxSpecSize {
+		return nil, fmt.Errorf("failed to read CDI Spec %q: file too large (%d bytes, max %d)",
+			path, info.Size(), MaxSpecSize)
+	}
+
 	data, err := os.ReadFile(path)
-	switch {
-	case os.IsNotExist(err):
-		return nil, err
-	case err != nil:
+	if err != nil {
 		return nil, fmt.Errorf("failed to read CDI Spec %q: %w", path, err)
 	}
 
