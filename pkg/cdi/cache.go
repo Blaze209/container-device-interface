@@ -295,6 +295,7 @@ func (c *Cache) WriteSpec(raw *cdi.Spec, name string) error {
 		return errors.New("no Spec directories to write to")
 	}
 
+	name = filepath.Base(name)
 	path = filepath.Join(specDir, name)
 	if ext := filepath.Ext(path); ext != ".json" && ext != ".yaml" {
 		path += defaultSpecExt
@@ -324,6 +325,7 @@ func (c *Cache) RemoveSpec(name string) error {
 		return errors.New("no Spec directories to remove from")
 	}
 
+	name = filepath.Base(name)
 	path = filepath.Join(specDir, name)
 	if ext := filepath.Ext(path); ext != ".json" && ext != ".yaml" {
 		path += defaultSpecExt
