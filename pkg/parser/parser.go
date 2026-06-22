@@ -19,6 +19,7 @@ package parser
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 )
 
 // QualifiedName returns the qualified name for a device.
@@ -147,10 +148,21 @@ func validateVendorOrClassName(name string) error {
 	if name == "" {
 		return fmt.Errorf("empty name")
 	}
-	if !IsLetter(rune(name[0])) {
+	if !utf8.ValidString(name) {
+		return fmt.Errorf("invalid UTF-8 in name %q", name)
+	}
+
+	first, _ := utf8.DecodeRuneInString(name)
+	if !IsLetter(first) {
 		return fmt.Errorf("%q, should start with letter", name)
 	}
-	for _, c := range string(name[1 : len(name)-1]) {
+
+	last, _ := utf8.DecodeLastRuneInString(name)
+	if !IsAlphaNumeric(last) {
+		return fmt.Errorf("%q, should end with a letter or digit", name)
+	}
+
+	for _, c := range name {
 		switch {
 		case IsAlphaNumeric(c):
 		case c == '_' || c == '-' || c == '.':
@@ -158,9 +170,6 @@ func validateVendorOrClassName(name string) error {
 			return fmt.Errorf("invalid character '%c' in name %q",
 				c, name)
 		}
-	}
-	if !IsAlphaNumeric(rune(name[len(name)-1])) {
-		return fmt.Errorf("%q, should end with a letter or digit", name)
 	}
 
 	return nil
@@ -175,13 +184,21 @@ func ValidateDeviceName(name string) error {
 	if name == "" {
 		return fmt.Errorf("invalid (empty) device name")
 	}
-	if !IsAlphaNumeric(rune(name[0])) {
-		return fmt.Errorf("invalid class %q, should start with a letter or digit", name)
+	if !utf8.ValidString(name) {
+		return fmt.Errorf("invalid UTF-8 in device name %q", name)
 	}
-	if len(name) == 1 {
-		return nil
+
+	first, _ := utf8.DecodeRuneInString(name)
+	if !IsAlphaNumeric(first) {
+		return fmt.Errorf("invalid device name %q, should start with a letter or digit", name)
 	}
-	for _, c := range string(name[1 : len(name)-1]) {
+
+	last, _ := utf8.DecodeLastRuneInString(name)
+	if !IsAlphaNumeric(last) {
+		return fmt.Errorf("invalid name %q, should end with a letter or digit", name)
+	}
+
+	for _, c := range name {
 		switch {
 		case IsAlphaNumeric(c):
 		case c == '_' || c == '-' || c == '.' || c == ':':
@@ -190,9 +207,7 @@ func ValidateDeviceName(name string) error {
 				c, name)
 		}
 	}
-	if !IsAlphaNumeric(rune(name[len(name)-1])) {
-		return fmt.Errorf("invalid name %q, should end with a letter or digit", name)
-	}
+
 	return nil
 }
 

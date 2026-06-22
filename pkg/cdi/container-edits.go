@@ -299,6 +299,9 @@ func ValidateEnv(env []string) error {
 		if strings.IndexByte(v, byte('=')) <= 0 {
 			return fmt.Errorf("invalid environment variable %q", v)
 		}
+		if strings.ContainsRune(v, 0) {
+			return fmt.Errorf("invalid environment variable %q: contains null byte", v)
+		}
 	}
 	return nil
 }

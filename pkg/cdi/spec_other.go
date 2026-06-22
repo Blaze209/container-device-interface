@@ -25,6 +25,9 @@ import (
 
 // Rename src to dst, both relative to the directory dir. If dst already exists
 // refuse renaming with an error unless overwrite is explicitly asked for.
+//
+// NOTE: this function has a TOCTOU race on non-Linux platforms where
+// atomic rename-if-not-exists is unavailable in the standard library.
 func renameIn(dir, src, dst string, overwrite bool) error {
 	src = filepath.Join(dir, src)
 	dst = filepath.Join(dir, dst)
