@@ -63,15 +63,29 @@ type Spec struct {
 	devices  map[string]*Device
 }
 
+const (
+	// MaxSpecSize is the maximum allowed size for a CDI Spec file.
+	MaxSpecSize = 10 * 1024 * 1024 // 10MB
+)
+
 // ReadSpec reads the given CDI Spec file. The resulting Spec is
 // assigned the given priority. If reading or parsing the Spec
 // data fails ReadSpec returns a nil Spec and an error.
 func ReadSpec(path string, priority int) (*Spec, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, err
+		}
+		return nil, fmt.Errorf("failed to read CDI Spec %q: %w", path, err)
+	}
+	if info.Size() > MaxSpecSize {
+		return nil, fmt.Errorf("CDI Spec %q is too large (%d bytes > %d)",
+			path, info.Size(), MaxSpecSize)
+	}
+
 	data, err := os.ReadFile(path)
-	switch {
-	case os.IsNotExist(err):
-		return nil, err
-	case err != nil:
+	if err != nil {
 		return nil, fmt.Errorf("failed to read CDI Spec %q: %w", path, err)
 	}
 
